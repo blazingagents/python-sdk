@@ -41,7 +41,7 @@ def test_sync_response_observation_and_client_request_id() -> None:
     assert len(observations) == 1
     observation = observations[0]
     assert observation.method == "POST"
-    assert observation.path == "/v1/agents/ag_0123456789abcdef/generation"
+    assert observation.path == "/v1/turns/agents/ag_0123456789abcdef/generation"
     assert observation.status == 200
     assert observation.duration_ms >= 0
     assert observation.request_id == "req_0123456789abcdef"

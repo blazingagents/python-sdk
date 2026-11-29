@@ -1756,7 +1756,7 @@ def test_debug_logging_contains_only_approved_metadata(
     assert "request_id=req_async_log" in messages[3]
     assert "method=GET path=/v1/usage" in messages[0]
     assert f"method=POST path=/v1/agents/{AGENT['id']}/avatar" in messages[1]
-    assert f"method=POST path=/v1/agents/{AGENT['id']}/generation" in messages[2]
+    assert f"method=POST path=/v1/turns/agents/{AGENT['id']}/generation" in messages[2]
     assert "method=GET path=/v1/usage" in messages[3]
     for message in messages:
         assert "status=200" in message
@@ -1770,7 +1770,7 @@ def test_debug_logging_contains_only_approved_metadata(
     assert [request.target for request in state.requests] == [
         "/v1/usage?userId=secret-query-value",
         f"/v1/agents/{AGENT['id']}/avatar",
-        f"/v1/agents/{AGENT['id']}/generation",
+        f"/v1/turns/agents/{AGENT['id']}/generation",
         "/v1/usage?userId=secret-query-value",
     ]
     for request in state.requests:
@@ -4884,7 +4884,7 @@ def test_sync_chat_create_relays_exact_bytes_and_exposes_headers_immediately() -
 
     request = state.requests[0]
     assert request.method == "POST"
-    assert request.target == "/v1/agents/ag_0123456789abcdef/sessions"
+    assert request.target == "/v1/turns/agents/ag_0123456789abcdef/sessions"
     assert request.headers["x-client-request-id"] == "caller-attempt"
     assert json.loads(request.body) == {
         "messages": [
@@ -4929,7 +4929,7 @@ def test_sync_chat_resume_supports_prompt_input_and_retains_session_id() -> None
             assert b"".join(stream) == b"".join(chunks)
 
     assert state.requests[0].target == (
-        "/v1/agents/ag_0123456789abcdef/sessions/ss_0123456789abcdef"
+        "/v1/turns/agents/ag_0123456789abcdef/sessions/ss_0123456789abcdef"
     )
     assert json.loads(state.requests[0].body) == {
         "promptId": "prompt_0123456789abcdef",
@@ -5407,14 +5407,18 @@ def test_sync_buffered_completion_accepts_literal_and_stored_prompt() -> None:
     assert literal.request_id == "req_completion_literal"
     assert stored == ""
     assert stored.request_id == "req_completion_prompt"
-    assert state.requests[0].target == ("/v1/agents/ag_0123456789abcdef/generation")
+    assert state.requests[0].target == (
+        "/v1/turns/agents/ag_0123456789abcdef/generation"
+    )
     assert json.loads(state.requests[0].body) == {
         "prompt": "Say hello",
         "output": {"type": "text"},
         "userId": "end-user",
         "metadata": {"OpaqueKey": {"nested_key": True}},
     }
-    assert state.requests[1].target == "/v1/agents/agent%2Fwith%20space/generation"
+    assert (
+        state.requests[1].target == "/v1/turns/agents/agent%2Fwith%20space/generation"
+    )
     assert json.loads(state.requests[1].body) == {
         "promptId": "prompt_0123456789abcdef",
         "variables": {"name": "Ada"},
@@ -5901,7 +5905,9 @@ def test_sync_buffered_objects_validate_typed_and_raw_modes() -> None:
     }
     assert typed_body["userId"] == "end-user"
     assert typed_body["metadata"] == {"OpaqueKey": {"nested_key": True}}
-    assert state.requests[1].target == "/v1/agents/agent%2Fwith%20space/generation"
+    assert (
+        state.requests[1].target == "/v1/turns/agents/agent%2Fwith%20space/generation"
+    )
     assert json.loads(state.requests[1].body) == {
         "promptId": PROMPT["id"],
         "variables": {"name": "Ada"},

@@ -245,7 +245,7 @@ def generation_request(
 
     return _Request(
         "POST",
-        f"/v1/agents/{path_segment('agent_id', agent_id)}/generation",
+        f"/v1/turns/agents/{path_segment('agent_id', agent_id)}/generation",
         client_request_id=client_request_id,
         json_body=body,
         extra_headers=extra_headers,

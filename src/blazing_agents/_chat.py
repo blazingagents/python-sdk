@@ -284,7 +284,7 @@ def chat_request(
     Raises:
         ValueError: regenerate-message can only resume an existing Session.
     """
-    path = f"/v1/agents/{path_segment('agent_id', agent_id)}/sessions"
+    path = f"/v1/turns/agents/{path_segment('agent_id', agent_id)}/sessions"
     if isinstance(session_id, _Omitted):
         resolved_session_id = None
         if trigger == "regenerate-message":
@@ -356,7 +356,7 @@ def continue_request(
     return _Request(
         "POST",
         (
-            f"/v1/agents/{path_segment('agent_id', agent_id)}"
+            f"/v1/turns/agents/{path_segment('agent_id', agent_id)}"
             f"/sessions/{path_segment('session_id', session_id)}"
             "/tool-approvals/continue"
         ),
