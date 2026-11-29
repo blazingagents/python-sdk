@@ -30,6 +30,8 @@ SESSION = "ss_0123456789abcdef"
 TURN = "turn_0123456789abcdef"
 SESSIONS = f"/v1/agents/{AGENT}/sessions"
 THIS_SESSION = f"{SESSIONS}/{SESSION}"
+TURN_SESSIONS = f"/v1/turns/agents/{AGENT}/sessions"
+THIS_TURN_SESSION = f"{TURN_SESSIONS}/{SESSION}"
 SCOPE_HEADER = "x-ba-user-id"
 SSE = b'data: {"type":"text-delta","id":"t","delta":"Hi"}\n\n'
 
@@ -268,7 +270,7 @@ def test_chat_starts_a_session_as_the_user_and_relays_the_api_headers(
             asynchronous=asynchronous,
         )
     (call,) = state.requests
-    assert (call.method, call.target) == ("POST", SESSIONS)
+    assert (call.method, call.target) == ("POST", TURN_SESSIONS)
     assert call.headers[SCOPE_HEADER] == "user-a"
     assert call.headers["authorization"] == "Bearer ba_test"
     assert json.loads(call.body) == {
@@ -325,9 +327,9 @@ def test_chat_resumes_and_regenerates_inside_the_users_scope(
         ):
             ask(url, chat(**fields), asynchronous=asynchronous)
     assert [(call.method, call.target) for call in state.requests] == [
-        ("POST", THIS_SESSION),
-        ("POST", THIS_SESSION),
-        ("POST", SESSIONS),
+        ("POST", THIS_TURN_SESSION),
+        ("POST", THIS_TURN_SESSION),
+        ("POST", TURN_SESSIONS),
     ]
     assert {call.headers[SCOPE_HEADER] for call in state.requests} == {"user-a"}
     bodies = [json.loads(call.body) for call in state.requests]
@@ -473,7 +475,7 @@ def test_chat_continues_an_approval_round_with_the_last_steps_decisions(
             chat(message=APPROVAL_MESSAGE, sessionId=SESSION),
             asynchronous=asynchronous,
         )
-    path = f"{THIS_SESSION}/tool-approvals/continue"
+    path = f"{THIS_TURN_SESSION}/tool-approvals/continue"
     assert [(call.method, call.target) for call in state.requests] == [
         ("POST", path),
         ("POST", path),

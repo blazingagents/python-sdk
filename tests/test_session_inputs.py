@@ -266,7 +266,9 @@ def test_continuation_omits_functions_and_preserves_correlation(
                 )
                 assert b"".join(stream) == b"data: [DONE]\n\n"
     assert len(state.requests) == 1
-    assert state.requests[0].target == f"{BASE}/tool-approvals/continue"
+    assert state.requests[0].target == (
+        f"/v1/turns/agents/{AGENT}/sessions/{SESSION}/tool-approvals/continue"
+    )
     assert state.requests[0].headers["x-client-request-id"] == "attempt"
     assert json.loads(state.requests[0].body) == {
         "decisions": [{"approvalId": "a1", "approved": False, "reason": "No"}]

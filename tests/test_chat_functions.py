@@ -274,7 +274,7 @@ class FakePlatform:
     def chat_response(self, request: httpx.Request, stream: Any) -> httpx.Response:
         headers = {"content-type": "text/event-stream", "x-ba-turn-id": TURN_ID}
         status = 200
-        if request.url.path == f"/v1/agents/{AGENT_ID}/sessions":
+        if request.url.path == f"/v1/turns/agents/{AGENT_ID}/sessions":
             status = 201
             headers["location"] = f"/v1/agents/{AGENT_ID}/sessions/{SESSION_ID}"
         return httpx.Response(status, headers=headers, content=stream)

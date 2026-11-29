@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The SDK sends the four Turn operations to `/v1/turns/agents/...`. `client.chat()` create and resume, the tool approval continuation and `client.generate()` use these paths, and the SDK needs a platform that serves them.
+
+  | Operation | Old path | New path |
+  | --- | --- | --- |
+  | Chat create | `POST /v1/agents/{agentId}/sessions` | `POST /v1/turns/agents/{agentId}/sessions` |
+  | Chat resume | `POST /v1/agents/{agentId}/sessions/{sessionId}` | `POST /v1/turns/agents/{agentId}/sessions/{sessionId}` |
+  | Tool approval continuation | `POST /v1/agents/{agentId}/sessions/{sessionId}/tool-approvals/continue` | `POST /v1/turns/agents/{agentId}/sessions/{sessionId}/tool-approvals/continue` |
+  | Generation | `POST /v1/agents/{agentId}/generation` | `POST /v1/turns/agents/{agentId}/generation` |
+
 ## 0.39.0
 
 ### Added
