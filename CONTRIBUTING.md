@@ -1,7 +1,7 @@
 # Contributing
 
 `AGENTS.md` holds the rules for changes to this repository: topic branches and
-PRs, the two-step process for breaking changes, and the public-API rule for
+PRs, the one-release rule for breaking changes, and the public-API rule for
 tests. `README.md` lists the commands CI runs.
 
 ## Changelog
@@ -9,7 +9,7 @@ tests. `README.md` lists the commands CI runs.
 `CHANGELOG.md` has one `## X.Y.Z` section per release, newest first, and a
 `## Unreleased` section at the top for changes merged since the last release.
 A PR that changes what a Tenant app can observe adds a line under
-`## Unreleased`. A release that deprecates or removes something shows the
+`## Unreleased`. A release that removes or renames something shows the
 migration, as `AGENTS.md` requires. The release PR renames `## Unreleased` to
 `## X.Y.Z`; that section becomes the GitHub release notes.
 
