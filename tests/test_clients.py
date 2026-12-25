@@ -1940,6 +1940,22 @@ def test_sync_agent_mcp_attachment_settings() -> None:
     }
 
 
+def test_async_agent_avatar_upload_from_a_path(tmp_path: Path) -> None:
+    path = tmp_path / "path-avatar.png"
+    path.write_bytes(b"path-image")
+    with loopback(Response(body=AGENT)) as (base_url, state):
+
+        async def exercise() -> None:
+            async with AsyncBlazingAgents(
+                api_key="ba_test", base_url=base_url
+            ) as client:
+                await client.agents.upload_avatar("ag_0123456789abcdef", path)
+
+        asyncio.run(exercise())
+    assert b'filename="path-avatar.png"' in state.requests[0].body
+    assert b"path-image" in state.requests[0].body
+
+
 def test_sync_agent_avatar_upload_sources_and_removal(tmp_path: Path) -> None:
     avatar_response = {
         **AGENT,
